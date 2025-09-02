@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google It</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      background: black;
+      font-family: Arial, sans-serif;
+    }
+    body {
+      background: url('https://raw.githubusercontent.com/ff6f8d68/spinningblock.html/refs/heads/main/artificial_galaxy(1).svg') repeat-y center top;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1000px;
+      transition: background-position 0.1s linear;
+    }
+    button#googleButton {
+  font-size: 3em;
+  font-weight: bold;
+  cursor: pointer;           /* ensures pointer cursor */
+  -webkit-appearance: none;  /* remove default styles */
+  appearance: none;
+  color: white;
+  background: none;
+  border: none;
+  position: relative;
+  display: inline-block;
+  z-index: 50;               /* above all other elements */
+  transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+}
+
+    .trail {
+      position: absolute;
+      width: 4px;
+      height: 30px;
+      background: orange;
+      bottom: -35px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: burn 0.2s infinite;
+      display: none;
+    }
+    @keyframes burn {
+      0% { height: 20px; opacity: 1; }
+      50% { height: 40px; opacity: 0.6; }
+      100% { height: 20px; opacity: 1; }
+    }
+    .fall {
+      position: absolute;
+      font-size: 1.5em;
+      color: gray;
+      animation: fall 2s forwards ease-in;
+    }
+    @keyframes fall {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(200px); opacity: 0; }
+    }
+    .logo {
+      width: 400px;
+      opacity: 0;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.5);
+      transition: transform 2s ease-in-out, opacity 1s ease-in-out;
+      z-index: 20;
+    }
+    .fake-page {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2em;
+      color: #333;
+      transition: top 2s ease-in-out;
+      z-index: 5;
+    }
+    iframe {
+      border: none;
+      width: 100%;
+      height: 100%;
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 30;
+    }
+  </style>
+</head>
+<body>
+  <button id="googleButton">google <span id="itPart">it</span><div class="trail" id="trail"></div></button>
+  <img id="googleLogo" class="logo" src="https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png" alt="Google Logo">
+  <div id="fakePage" class="fake-page">Loading Google...</div>
+  <iframe id="realGoogle"></iframe>
+
+  <script>
+    const button = document.getElementById("googleButton");
+    const itPart = document.getElementById("itPart");
+    const trail = document.getElementById("trail");
+    const logo = document.getElementById("googleLogo");
+    const fakePage = document.getElementById("fakePage");
+    const realGoogle = document.getElementById("realGoogle");
+    let flying = false, bgPos = 0;
+
+    button.addEventListener("click", () => {
+      if (flying) return;
+      flying = true;
+
+      trail.style.display = "block";
+
+      // "it" falls off
+      setTimeout(() => {
+        if (itPart) {
+          const falling = document.createElement("span");
+          falling.innerText = "it";
+          falling.className = "fall";
+          const rect = itPart.getBoundingClientRect();
+          falling.style.left = rect.left + "px";
+          falling.style.top = rect.top + "px";
+          document.body.appendChild(falling);
+          itPart.remove();
+        }
+      }, 1000);
+
+      // Move background like a rocket flight
+      const flyInterval = setInterval(() => {
+        bgPos += 5;
+        document.body.style.backgroundPositionY = `${bgPos}px`;
+      }, 16);
+
+      // Transform text into logo after flight
+      setTimeout(() => {
+        button.style.opacity = 0;
+        logo.style.opacity = 1;
+        logo.style.transform = "translate(-50%, -50%) scale(1)";
+      }, 4000);
+
+      // Fly logo into fake page
+      setTimeout(() => {
+        fakePage.style.top = "0";
+        logo.style.transform = "translate(-50%, -200%) scale(0.3)";
+      }, 7000);
+
+      // Load real Google
+      setTimeout(() => {
+        clearInterval(flyInterval);
+        realGoogle.src = "https://www.google.com";
+        realGoogle.style.display = "block";
+        fakePage.style.display = "none";
+        logo.style.display = "none";
+      }, 9500);
+    });
+  </script>
+</body>
+</html>
